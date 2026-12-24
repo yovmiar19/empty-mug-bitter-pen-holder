@@ -9,15 +9,17 @@ TEXT = (
 
 
 def main() -> None:
-    output_dir = "/output"
-    try:
-        os.makedirs(output_dir, exist_ok=True)
-        path = os.path.join(output_dir, "entry.txt")
-        with open(path, "w", encoding="utf-8") as handle:
-            handle.write(TEXT)
-    except OSError:
-        with open("entry.txt", "w", encoding="utf-8") as handle:
-            handle.write(TEXT)
+    # Prefer the grader's /output; fall back to the working directory
+    # when /output is not writable (local runs).
+    for path in ("/output/entry.txt", "entry.txt"):
+        try:
+            os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(TEXT)
+            return
+        except OSError:
+            continue
+    raise OSError("could not write entry.txt to /output or the working directory")
 
 
 if __name__ == "__main__":
